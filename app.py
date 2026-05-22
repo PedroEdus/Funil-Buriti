@@ -36,6 +36,24 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
+# ── Controle de acesso por domínio ────────────────────────────────────────────
+DOMINIO_PERMITIDO = "@btsa.com.br"
+
+def _verificar_acesso() -> None:
+    user = st.experimental_user
+    email = getattr(user, "email", None) or ""
+
+    # Localmente (email vazio ou test@): libera sem bloqueio
+    if not email or email == "test@example.com":
+        return
+
+    if not email.lower().endswith(DOMINIO_PERMITIDO):
+        st.error(f"Acesso restrito. Faça login com uma conta **{DOMINIO_PERMITIDO}**.")
+        st.info(f"Usuário atual: {email}")
+        st.stop()
+
+_verificar_acesso()
+
 # ── Cabeçalho ─────────────────────────────────────────────────────────────────
 
 exibir_logo()

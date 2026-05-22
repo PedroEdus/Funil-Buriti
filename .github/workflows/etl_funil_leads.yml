@@ -1,0 +1,49 @@
+name: ETL Funil Leads → BigQuery
+
+on:
+  workflow_dispatch:
+    inputs:
+      ambiente:
+        description: "Ambiente de execução"
+        required: false
+        default: "producao"
+        type: choice
+        options:
+          - producao
+          - teste
+
+jobs:
+  etl:
+    name: Rodar ETL Funil Leads
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Instalar dependências
+        run: pip install -r requirements.txt
+
+      - name: Criar arquivo de credenciais GCP
+        run: |
+          echo '${{ secrets.GCP_SA_KEY }}' > /tmp/gcp_key.json
+
+      - name: Executar ETL
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: /tmp/gcp_key.json
+          GCP_PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+          BQ_DATASET: ${{ secrets.BQ_DATASET }}
+          SHEETS_ID: ${{ secrets.SHEETS_ID }}
+          ABA_FUNIL: ${{ secrets.ABA_FUNIL }}
+          ABA_VENDA: ${{ secrets.ABA_VENDA }}
+        run: python funil_leads_bq.py
+
+      - name: Limpar credenciais
+        if: always()
+        run: rm -f /tmp/gcp_key.json
