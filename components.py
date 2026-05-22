@@ -11,22 +11,15 @@ _ASSETS     = os.path.join(os.path.dirname(__file__), "assets")
 LOGO_CLARA  = os.path.join(_ASSETS, "logo_preta.png")
 LOGO_ESCURA = os.path.join(_ASSETS, "logo_branca.png")
 
-# Funil: topo = entrada (mais leads) → base = conversão
-ORDEM_FUNIL = [
-    "Venda Ganha",
-    "Negociação",
-    "Visita Agendada",
-    "Em Atendimento",
-    "Aguardando Atendimento",
-]
+# ── Paleta ────────────────────────────────────────────────────────────────────
 
-# Paleta: verde #008140 + variantes · branco/cinza como secundária
-_VERDE_BASE  = "#008140"
+_VERDE_BASE   = "#008140"
 _VERDE_ESCURO = "#004d26"
 _VERDE_MEDIO  = "#006633"
 _VERDE_CLARO  = "#00a851"
 _VERDE_BRILHO = "#00cc66"
-_BRANCO      = "#ffffff"
+_BRANCO       = "#ffffff"
+
 COLOR_MAP = {
     "Aguardando Atendimento": _VERDE_ESCURO,
     "Em Atendimento":         _VERDE_MEDIO,
@@ -40,8 +33,150 @@ COLOR_MAP = {
     "Off":                    _BRANCO,
 }
 
-# Sequência padrão para gráficos de 2 séries: verde + branco
-_SEQ2 = [_VERDE_BASE, _BRANCO]
+ORDEM_FUNIL = [
+    "Venda Ganha",
+    "Negociação",
+    "Visita Agendada",
+    "Em Atendimento",
+    "Aguardando Atendimento",
+]
+
+POR_PAGINA = 20
+
+# ── Design System CSS (portado do meta_ads) ───────────────────────────────────
+
+_CSS = """
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+.pub-card {
+    background: #1c1c1c;
+    border-radius: 8px;
+    padding: 18px 20px 14px;
+    margin-bottom: 4px;
+}
+.pub-card-title {
+    font-family: 'Manrope', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: #ffffff;
+    margin-bottom: 16px;
+}
+
+/* ── Barras ── */
+.pub-bar-list { display: flex; flex-direction: column; gap: 9px; }
+.pub-bar-row {
+    display: grid;
+    grid-template-columns: 220px 1fr 90px;
+    align-items: center;
+    gap: 12px;
+}
+.pub-bar-name {
+    font-family: 'Manrope', sans-serif;
+    font-size: 12px;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.pub-bar-track {
+    height: 16px;
+    background: #262626;
+    border-radius: 3px;
+    overflow: hidden;
+}
+.pub-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.3s ease;
+}
+.pub-bar-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: rgba(255,255,255,0.72);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ── Tabelas ── */
+.pub-table-wrap { overflow-x: auto; }
+.pub-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'Manrope', sans-serif;
+    font-size: 13px;
+}
+.pub-table th {
+    padding: 9px 12px;
+    text-align: left;
+    border-bottom: 1px solid #2a2a2a;
+    color: rgba(255,255,255,0.50);
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+.pub-table td {
+    padding: 9px 12px;
+    border-bottom: 1px solid #1f1f1f;
+    color: #ffffff;
+    white-space: nowrap;
+}
+.pub-table th.num, .pub-table td.num {
+    text-align: right;
+    font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+}
+.pub-table tbody tr:hover td { background: rgba(255,255,255,0.025); }
+.pub-table tr.total td {
+    border-top: 1px solid #3a3a3a;
+    border-bottom: none;
+    font-weight: 700;
+    background: rgba(0,129,64,0.07);
+}
+
+/* ── Badge etapa ── */
+.pub-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border-radius: 9999px;
+    padding: 2px 9px;
+    font-size: 11px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+.pub-badge-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+}
+</style>
+"""
+
+
+def _html(content: str) -> None:
+    if hasattr(st, "html"):
+        st.html(_CSS + content)
+    else:
+        st.markdown(_CSS + content, unsafe_allow_html=True)
+
+
+def _br(valor, decimais: int = 0, prefixo: str = "") -> str:
+    fmt = f"{valor:,.{decimais}f}"
+    fmt = fmt.replace(",", "X").replace(".", ",").replace("X", ".")
+    return f"{prefixo}{fmt}"
+
+
+def _badge_html(etapa: str) -> str:
+    color = COLOR_MAP.get(etapa, "#888888")
+    bg    = color + "22"
+    bord  = color + "55"
+    return (
+        f'<span class="pub-badge" style="background:{bg};border:1px solid {bord};color:{color}">'
+        f'<span class="pub-badge-dot" style="background:{color}"></span>{etapa}</span>'
+    )
 
 
 # ── Logo ──────────────────────────────────────────────────────────────────────
@@ -66,19 +201,12 @@ def exibir_logo() -> None:
     st.markdown(
         f"""
         <style>
-            .logo-container {{
-                display: flex;
-                justify-content: flex-start;
-                margin-bottom: 0.75rem;
-            }}
-            .logo-container img {{
-                width: min(260px, 60vw);
-                height: auto;
-            }}
-            .logo-dark {{ display: none; }}
-            @media (prefers-color-scheme: dark) {{
-                .logo-light {{ display: none; }}
-                .logo-dark  {{ display: block; }}
+            .logo-container {{ display:flex; justify-content:flex-start; margin-bottom:0.75rem; }}
+            .logo-container img {{ width:min(260px,60vw); height:auto; }}
+            .logo-dark {{ display:none; }}
+            @media (prefers-color-scheme:dark) {{
+                .logo-light {{ display:none; }}
+                .logo-dark  {{ display:block; }}
             }}
         </style>
         <div class="logo-container">
@@ -110,7 +238,6 @@ def _layout(fig, altura: int = 500):
 # ── Helper: agrupar descartando nulos ────────────────────────────────────────
 
 def _agrupar(df: pd.DataFrame, coluna: str, top: int | None = None) -> pd.DataFrame:
-    """Agrupa por coluna descartando nulos/vazios e retorna contagem."""
     resumo = (
         df[coluna]
         .dropna()
@@ -125,12 +252,6 @@ def _agrupar(df: pd.DataFrame, coluna: str, top: int | None = None) -> pd.DataFr
 
 
 def _resolver_origem(df: pd.DataFrame) -> pd.Series:
-    """
-    Preenche UtmSource nulo com base no FormaCadastro:
-    - FormaCadastro contém 'Meta'   → 'Meta'
-    - FormaCadastro contém 'Google' → 'Google'
-    - Demais nulos                  → 'Não Informado'
-    """
     source = df["UtmSource"].astype(str).str.strip().copy()
     nulo   = source.isin(["", "None", "nan", "NaN"])
 
@@ -161,61 +282,81 @@ def kpis(df: pd.DataFrame) -> None:
     ganhas      = _conta("Venda Ganha")
 
     c1, c2, c3, c4, c5, c6 = st.columns(6)
-    c1.metric("Total de Leads",  f"{total:,.0f}")
-    c2.metric("Aguardando",      f"{aguardando:,.0f}")
-    c3.metric("Em Atendimento",  f"{atendimento:,.0f}")
-    c4.metric("Visita Agendada", f"{visita:,.0f}")
-    c5.metric("Negociação",      f"{negociacao:,.0f}")
-    c6.metric("🏆 Venda Ganha",  f"{ganhas:,.0f}")
+    c1.metric("Total de Leads",  _br(total))
+    c2.metric("Aguardando",      _br(aguardando))
+    c3.metric("Em Atendimento",  _br(atendimento))
+    c4.metric("Visita Agendada", _br(visita))
+    c5.metric("Negociação",      _br(negociacao))
+    c6.metric("Venda Ganha",     _br(ganhas))
 
 
-# ── Helper barras horizontais ─────────────────────────────────────────────────
+# ── Barras paginadas (design system pub-card) ─────────────────────────────────
 
-def _barras_h(
+def _barras_card(
     df_plot: pd.DataFrame,
     x: str,
     y: str,
     titulo: str,
-    altura: int = 500,
-    color: str | None = None,
+    key: str,
     color_map: dict | None = None,
+    fmt_func=None,
 ) -> None:
     if df_plot.empty:
-        st.info(f"Sem dados para exibir em '{titulo}'.")
+        st.info(f"Sem dados para '{titulo}'.")
         return
 
-    df_plot = df_plot.copy()
-    df_plot["_texto"] = df_plot[x].map(lambda v: f"{v:,.0f}")
+    if fmt_func is None:
+        fmt_func = lambda v: _br(v)
 
-    kwargs: dict = dict(
-        x=x, y=y, orientation="h",
-        text="_texto", title=titulo,
-        labels={x: "Leads", y: y},
-        height=max(altura, len(df_plot) * 36),
-    )
-    if color:
-        kwargs["color"] = color
-        if color_map:
-            kwargs["color_discrete_map"] = color_map
-    else:
-        # sem coluna de cor → todas as barras no verde da marca
-        kwargs["color_discrete_sequence"] = [_VERDE_BASE]
+    df_plot = df_plot.sort_values(x, ascending=False).reset_index(drop=True)
 
-    fig = px.bar(df_plot, **kwargs)
-    fig.update_traces(
-        textposition="outside",
-        cliponaxis=False,
-        textfont_size=11,
-        textfont_color="#ffffff",
-    )
-    fig.update_layout(
-        yaxis={"categoryorder": "total ascending"},
-        template=_tema(),
-        margin=dict(l=20, r=80, t=60, b=20),
-        font=dict(color="#ffffff"),
-        legend=dict(font=dict(color="#ffffff")),
-    )
-    st.plotly_chart(fig, use_container_width=True)
+    if key not in st.session_state:
+        st.session_state[key] = 0
+
+    n_total = len(df_plot)
+    n_pages = max(1, -(-n_total // POR_PAGINA))
+    page    = min(st.session_state[key], n_pages - 1)
+    st.session_state[key] = page
+
+    df_pag  = df_plot.iloc[page * POR_PAGINA:(page + 1) * POR_PAGINA]
+    max_val = df_plot[x].max() or 1
+
+    rows_html = ""
+    for _, row in df_pag.iterrows():
+        label  = str(row[y])
+        val    = float(row[x])
+        bar_w  = val / max_val * 100
+        color  = (color_map or {}).get(label, _VERDE_BASE)
+        lbl_tr = (label[:38] + "…") if len(label) > 38 else label
+        rows_html += (
+            f'<div class="pub-bar-row">'
+            f'<div class="pub-bar-name" title="{label}">{lbl_tr}</div>'
+            f'<div class="pub-bar-track" style="display:flex;overflow:hidden;border-radius:3px;">'
+            f'<div style="width:{bar_w:.2f}%;height:100%;background:{color};border-radius:3px;"></div>'
+            f'</div>'
+            f'<div class="pub-bar-value">{fmt_func(val)}</div>'
+            f'</div>'
+        )
+
+    _html(f"""
+        <div class="pub-card">
+            <div class="pub-card-title">{titulo}</div>
+            <div class="pub-bar-list">{rows_html}</div>
+        </div>
+    """)
+
+    if n_pages > 1:
+        c1, c2, c3 = st.columns([1, 5, 1])
+        with c1:
+            if st.button("← Ant.", key=f"prev_{key}", disabled=page == 0):
+                st.session_state[key] -= 1
+                st.rerun()
+        with c2:
+            st.caption(f"Página {page + 1} de {n_pages}  ·  {n_total} itens")
+        with c3:
+            if st.button("Próx. →", key=f"next_{key}", disabled=page >= n_pages - 1):
+                st.session_state[key] += 1
+                st.rerun()
 
 
 # ── Aba Funil ─────────────────────────────────────────────────────────────────
@@ -226,7 +367,6 @@ def grafico_funil(df: pd.DataFrame) -> None:
         return
 
     contagem = df["Etapa_NF"].value_counts().to_dict()
-    # Ordem invertida: Aguardando no topo, Venda Ganha na base
     funil_data = [
         {"Etapa_NF": e, "Leads": contagem.get(e, 0)}
         for e in ORDEM_FUNIL
@@ -249,7 +389,7 @@ def grafico_funil(df: pd.DataFrame) -> None:
     fig.update_traces(
         texttemplate="%{value:,.0f}",
         textposition="outside",
-        textfont=dict(size=13, color=_BRANCO, family="sans-serif"),
+        textfont=dict(size=13, color=_BRANCO, family="Manrope, sans-serif"),
     )
     fig.update_layout(showlegend=False)
     fig = _layout(fig, altura=440)
@@ -257,23 +397,21 @@ def grafico_funil(df: pd.DataFrame) -> None:
 
 
 def cards_resultado(df: pd.DataFrame) -> None:
-    """Cards de Venda Ganha e Venda Perdida lado a lado."""
     if "Etapa_NF" not in df.columns:
         return
 
-    total     = len(df)
-    ganhas    = int(df["Etapa_NF"].eq("Venda Ganha").sum())
-    perdidas  = int(df["Etapa_NF"].eq("Venda Perdida").sum())
-    p_ganhas  = f"{ganhas  / total:.1%}" if total else "0%"
+    total    = len(df)
+    ganhas   = int(df["Etapa_NF"].eq("Venda Ganha").sum())
+    perdidas = int(df["Etapa_NF"].eq("Venda Perdida").sum())
+    p_ganhas  = f"{ganhas   / total:.1%}" if total else "0%"
     p_perdidas= f"{perdidas / total:.1%}" if total else "0%"
 
     c1, c2 = st.columns(2)
-    c1.metric("Venda Ganha",   f"{ganhas:,.0f}",   f"{p_ganhas} do total",  delta_color="normal")
-    c2.metric("Venda Perdida", f"{perdidas:,.0f}", f"{p_perdidas} do total", delta_color="inverse")
+    c1.metric("Venda Ganha",   _br(ganhas),   f"{p_ganhas} do total",   delta_color="normal")
+    c2.metric("Venda Perdida", _br(perdidas), f"{p_perdidas} do total", delta_color="inverse")
 
 
 def card_acompanhamento(df: pd.DataFrame) -> None:
-    """Card de Acompanhamento — leads de remarketing, fora do funil ativo."""
     if "Etapa_NF" not in df.columns:
         return
 
@@ -283,7 +421,7 @@ def card_acompanhamento(df: pd.DataFrame) -> None:
 
     st.metric(
         label="Acompanhamento (remarketing)",
-        value=f"{qtd:,.0f}",
+        value=_br(qtd),
         delta=f"{perc} do total",
         delta_color="off",
     )
@@ -302,12 +440,13 @@ def grafico_onoff(df: pd.DataFrame) -> None:
     fig = px.pie(
         resumo,
         names="On_Off", values="Leads",
-        hole=0.45, title="Distribuição On / Off",
+        hole=0.55, title="Distribuição On / Off",
         color="On_Off", color_discrete_map=COLOR_MAP,
     )
     fig.update_traces(
         textinfo="label+value+percent",
-        textfont=dict(color="#ffffff", size=12),
+        textfont=dict(color=_BRANCO, size=12, family="Manrope, sans-serif"),
+        hovertemplate="%{label}: %{value:,.0f} (%{percent})",
     )
     fig = _layout(fig, altura=320)
     st.plotly_chart(fig, use_container_width=True)
@@ -335,7 +474,7 @@ def grafico_evolucao_diaria(df: pd.DataFrame) -> None:
     )
     fig.update_traces(
         textposition="top center",
-        textfont_color="#ffffff",
+        textfont=dict(color=_BRANCO, size=11, family="JetBrains Mono, monospace"),
         line=dict(width=2),
         marker=dict(size=7),
     )
@@ -352,7 +491,7 @@ def grafico_origem(df: pd.DataFrame) -> None:
     df2 = df.copy()
     df2["UtmSource"] = _resolver_origem(df2)
     resumo = _agrupar(df2, "UtmSource", top=15)
-    _barras_h(resumo, "Leads", "UtmSource", "Top origens de leads")
+    _barras_card(resumo, "Leads", "UtmSource", "Top origens de leads", "bar_origem")
 
 
 def grafico_campanha(df: pd.DataFrame) -> None:
@@ -360,7 +499,7 @@ def grafico_campanha(df: pd.DataFrame) -> None:
         st.warning("Coluna UtmCampaign não encontrada.")
         return
     resumo = _agrupar(df, "UtmCampaign", top=15)
-    _barras_h(resumo, "Leads", "UtmCampaign", "Top campanhas")
+    _barras_card(resumo, "Leads", "UtmCampaign", "Top campanhas", "bar_campanha")
 
 
 def matriz_origem_etapa(df: pd.DataFrame) -> None:
@@ -394,7 +533,7 @@ def grafico_cidades(df: pd.DataFrame) -> None:
         .sort_values("Leads", ascending=False)
         .head(20)
     )
-    _barras_h(resumo, "Leads", "Cidade", "Top cidades", altura=600)
+    _barras_card(resumo, "Leads", "Cidade", "Top cidades", "bar_cidades")
 
 
 def grafico_forma_cadastro(df: pd.DataFrame) -> None:
@@ -402,7 +541,7 @@ def grafico_forma_cadastro(df: pd.DataFrame) -> None:
         st.warning("Coluna FormaCadastro não encontrada.")
         return
     resumo = _agrupar(df, "FormaCadastro")
-    _barras_h(resumo, "Leads", "FormaCadastro", "Leads por forma de cadastro", altura=400)
+    _barras_card(resumo, "Leads", "FormaCadastro", "Leads por forma de cadastro", "bar_forma")
 
 
 def matrizes_cidade_forma(df: pd.DataFrame) -> None:
@@ -443,8 +582,7 @@ def grafico_produto(df: pd.DataFrame) -> None:
         .head(20)
     )
     resumo["Produto — Cidade"] = resumo["Produto"] + "  ·  " + resumo["Cidade"]
-
-    _barras_h(resumo, "Leads", "Produto — Cidade", "Leads por produto e cidade", altura=600)
+    _barras_card(resumo, "Leads", "Produto — Cidade", "Leads por produto e cidade", "bar_produto")
 
 
 def grafico_responsavel(df: pd.DataFrame) -> None:
@@ -473,10 +611,11 @@ def grafico_responsavel(df: pd.DataFrame) -> None:
     if "Tempo Médio (dias)" in resumo.columns:
         resumo["Tempo Médio (dias)"] = resumo["Tempo Médio (dias)"].round(1)
 
-    _barras_h(resumo, "Leads", "Responsavel", "Leads por responsável", altura=500)
+    _barras_card(resumo, "Leads", "Responsavel", "Leads por responsável", "bar_responsavel")
 
-    st.subheader("Resumo por responsável")
-    st.dataframe(resumo, hide_index=True, use_container_width=True)
+    if "Tempo Médio (dias)" in resumo.columns:
+        st.subheader("Resumo por responsável")
+        st.dataframe(resumo, hide_index=True, use_container_width=True)
 
 
 # ── Aba Base Analítica ────────────────────────────────────────────────────────
@@ -487,9 +626,52 @@ def tabela_base(df: pd.DataFrame) -> None:
         "FormaCadastro", "UtmCampaign", "UtmMedium", "UtmSource",
         "Etapa", "Status", "Etapa_NF", "On_Off", "Responsavel", "TempoTotal",
     ]
-    df_exibir = df[[c for c in colunas if c in df.columns]]
+    df_exibir = df[[c for c in colunas if c in df.columns]].copy()
 
-    st.dataframe(df_exibir, hide_index=True, use_container_width=True)
+    header_cols = [c for c in colunas if c in df_exibir.columns]
+    num_cols = {"Codigo", "TempoTotal"}
+
+    header_html = "".join(
+        f"<th class='num'>{c}</th>" if c in num_cols else f"<th>{c}</th>"
+        for c in header_cols
+    )
+
+    def _fmt_cell(col, val):
+        if pd.isna(val):
+            return "—"
+        if col == "Etapa_NF":
+            return _badge_html(str(val))
+        if col == "DataCadastro":
+            try:
+                return str(val)[:10]
+            except Exception:
+                return str(val)
+        if col in num_cols:
+            try:
+                return _br(float(val))
+            except Exception:
+                return str(val)
+        return str(val)
+
+    rows_html = ""
+    for _, row in df_exibir.head(500).iterrows():
+        cells = "".join(
+            f"<td class='num'>{_fmt_cell(c, row[c])}</td>" if c in num_cols
+            else f"<td>{_fmt_cell(c, row[c])}</td>"
+            for c in header_cols
+        )
+        rows_html += f"<tr>{cells}</tr>"
+
+    _html(f"""
+        <div class="pub-card">
+            <div class="pub-table-wrap">
+                <table class="pub-table">
+                    <thead><tr>{header_html}</tr></thead>
+                    <tbody>{rows_html}</tbody>
+                </table>
+            </div>
+        </div>
+    """)
 
     csv = df_exibir.to_csv(index=False, sep=";", encoding="utf-8-sig")
     st.download_button(
