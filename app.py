@@ -40,7 +40,10 @@ st.markdown("""
 DOMINIO_PERMITIDO = "@btsa.com.br"
 
 def _verificar_acesso() -> None:
-    user = st.experimental_user
+    try:
+        user = st.user
+    except AttributeError:
+        user = st.experimental_user
     email = getattr(user, "email", None) or ""
 
     # Localmente (email vazio ou test@): libera sem bloqueio
