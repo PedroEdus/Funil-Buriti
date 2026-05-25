@@ -495,6 +495,7 @@ def grafico_onoff(df: pd.DataFrame) -> None:
     fig.add_annotation(
         text=f"<b>{_br(total)}</b><br><span style='font-size:11px;color:rgba(255,255,255,0.5)'>total</span>",
         x=0.31, y=0.5,
+        xanchor="center", yanchor="middle",
         showarrow=False,
         font=dict(family="JetBrains Mono, monospace", size=18, color="#ffffff"),
         align="center",
