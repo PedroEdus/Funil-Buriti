@@ -688,6 +688,14 @@ def tabela_base(df: pd.DataFrame) -> None:
     ]
     df_exibir = df[[c for c in colunas if c in df.columns]].copy()
 
+    csv = df_exibir.to_csv(index=False, sep=";", encoding="utf-8-sig")
+    st.download_button(
+        "⬇ Baixar base filtrada (CSV)",
+        data=csv,
+        file_name="base_crm_filtrada.csv",
+        mime="text/csv",
+    )
+
     header_cols = [c for c in colunas if c in df_exibir.columns]
     num_cols = {"Codigo", "TempoTotal"}
 
@@ -732,11 +740,3 @@ def tabela_base(df: pd.DataFrame) -> None:
             </div>
         </div>
     """)
-
-    csv = df_exibir.to_csv(index=False, sep=";", encoding="utf-8-sig")
-    st.download_button(
-        "Baixar base filtrada (CSV)",
-        data=csv,
-        file_name="base_crm_filtrada.csv",
-        mime="text/csv",
-    )
