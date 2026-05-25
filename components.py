@@ -467,18 +467,48 @@ def grafico_onoff(df: pd.DataFrame) -> None:
     if resumo.empty:
         return
 
+    total = resumo["Leads"].sum()
+    resumo["_pct"]  = (resumo["Leads"] / total * 100).round(1) if total else 0
+    resumo["_text"] = resumo.apply(
+        lambda r: f"{_br(r['Leads'])}<br>{r['_pct']:.1f}%" if r["_pct"] >= 5 else "",
+        axis=1,
+    )
+    font_colors = [
+        _font_color_para_fundo(COLOR_MAP.get(cat, "#888888"))
+        for cat in resumo["On_Off"]
+    ]
+
     fig = px.pie(
         resumo,
         names="On_Off", values="Leads",
-        hole=0.55, title="Distribuição On / Off",
+        hole=0.58, title="Distribuição On / Off",
         color="On_Off", color_discrete_map=COLOR_MAP,
     )
     fig.update_traces(
-        textinfo="label+value+percent",
-        textfont=dict(color=_BRANCO, size=12, family="Manrope, sans-serif"),
+        text=resumo["_text"].tolist(),
+        textposition="inside",
+        textinfo="text",
+        insidetextfont=dict(family="JetBrains Mono, monospace", size=11, color=font_colors),
         hovertemplate="%{label}: %{value:,.0f} (%{percent})",
+        domain=dict(x=[0, 0.62], y=[0, 1]),
     )
-    fig = _layout(fig, altura=320)
+    fig.add_annotation(
+        text=f"<b>{_br(total)}</b><br><span style='font-size:11px;color:rgba(255,255,255,0.5)'>total</span>",
+        x=0.31, y=0.5,
+        showarrow=False,
+        font=dict(family="JetBrains Mono, monospace", size=18, color="#ffffff"),
+        align="center",
+    )
+    fig.update_layout(
+        template=_tema(), height=320,
+        margin=dict(l=10, r=10, t=50, b=10),
+        legend=dict(
+            orientation="v", x=0.65, y=0.5,
+            xanchor="left", yanchor="middle",
+            font=dict(size=12, color="rgba(255,255,255,0.8)"),
+        ),
+        title=dict(font=dict(size=14, color="#ffffff")),
+    )
     st.plotly_chart(fig, use_container_width=True)
 
 
