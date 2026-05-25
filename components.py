@@ -513,31 +513,37 @@ def grafico_onoff(df: pd.DataFrame) -> None:
     st.plotly_chart(fig, use_container_width=True)
 
 
-def grafico_evolucao_diaria(df: pd.DataFrame) -> None:
+def grafico_evolucao_mensal(df: pd.DataFrame) -> None:
     if "DataCadastro" not in df.columns:
         return
 
     serie = (
         df.dropna(subset=["DataCadastro"])
-        .assign(Data=lambda d: d["DataCadastro"].dt.date)
-        .groupby("Data")
+        .assign(Mes=lambda d: d["DataCadastro"].dt.to_period("M").dt.to_timestamp())
+        .groupby("Mes")
         .size()
         .reset_index(name="Leads")
     )
     if serie.empty:
         return
 
-    fig = px.line(
-        serie, x="Data", y="Leads",
-        markers=True, text="Leads",
-        title="Evolução diária de leads",
+    serie["_label"] = serie["Leads"].apply(_br)
+
+    fig = px.bar(
+        serie, x="Mes", y="Leads",
+        text="_label",
+        title="Evolução mensal de leads",
         color_discrete_sequence=[_VERDE_BASE],
     )
     fig.update_traces(
-        textposition="top center",
-        textfont=dict(color=_BRANCO, size=11, family="JetBrains Mono, monospace"),
-        line=dict(width=2),
-        marker=dict(size=7),
+        textposition="outside",
+        textfont=dict(color=_BRANCO, size=12, family="JetBrains Mono, monospace"),
+        marker_line_width=0,
+    )
+    fig.update_xaxes(
+        tickformat="%b %Y",
+        dtick="M1",
+        ticklabelmode="period",
     )
     fig = _layout(fig, altura=360)
     st.plotly_chart(fig, use_container_width=True)

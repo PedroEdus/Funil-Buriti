@@ -9,7 +9,7 @@ from components import (
     exibir_logo,
     grafico_campanha,
     grafico_cidades,
-    grafico_evolucao_diaria,
+    grafico_evolucao_mensal,
     grafico_forma_cadastro,
     grafico_funil,
     grafico_onoff,
@@ -134,7 +134,7 @@ with aba1:
         cards_resultado(df_filtrado)
         st.divider()
         card_acompanhamento(df_filtrado)
-    grafico_evolucao_diaria(df_filtrado)
+    grafico_evolucao_mensal(df_filtrado)
 
 with aba2:
     col_a, col_b = st.columns(2)
