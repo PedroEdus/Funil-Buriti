@@ -20,6 +20,14 @@ _VERDE_CLARO  = "#00a851"
 _VERDE_BRILHO = "#00cc66"
 _BRANCO       = "#ffffff"
 
+
+def _font_color_para_fundo(hex_color: str) -> str:
+    r = int(hex_color[1:3], 16)
+    g = int(hex_color[3:5], 16)
+    b = int(hex_color[5:7], 16)
+    lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255
+    return "black" if lum > 0.55 else "white"
+
 COLOR_MAP = {
     "Aguardando Atendimento": _VERDE_ESCURO,
     "Em Atendimento":         _VERDE_MEDIO,
@@ -67,7 +75,7 @@ _CSS = """
 .pub-bar-list { display: flex; flex-direction: column; gap: 9px; }
 .pub-bar-row {
     display: grid;
-    grid-template-columns: 220px 1fr 90px;
+    grid-template-columns: 220px 1fr 120px;
     align-items: center;
     gap: 12px;
 }
@@ -96,6 +104,28 @@ _CSS = """
     color: rgba(255,255,255,0.72);
     text-align: right;
     font-variant-numeric: tabular-nums;
+}
+.pub-bar-legend {
+    display: flex;
+    gap: 14px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid #2a2a2a;
+    flex-wrap: wrap;
+}
+.pub-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Manrope', sans-serif;
+    font-size: 12px;
+    color: rgba(255,255,255,0.72);
+}
+.pub-legend-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
 }
 
 /* ── Tabelas ── */
@@ -202,7 +232,7 @@ def exibir_logo() -> None:
         f"""
         <style>
             .logo-container {{ display:flex; justify-content:flex-start; margin-bottom:0.75rem; }}
-            .logo-container img {{ width:min(260px,60vw); height:auto; }}
+            .logo-container img {{ width:min(220px,55vw); height:auto; }}
             .logo-dark {{ display:none; }}
             @media (prefers-color-scheme:dark) {{
                 .logo-light {{ display:none; }}

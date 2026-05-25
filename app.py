@@ -2,6 +2,7 @@ import pandas as pd
 import streamlit as st
 from datetime import date
 
+from style import aplicar_tema
 from components import (
     card_acompanhamento,
     cards_resultado,
@@ -28,13 +29,7 @@ st.set_page_config(
     layout="wide",
 )
 
-# ── Toque visual mínimo ────────────────────────────────────────────────────────
-st.markdown("""
-<style>
-[data-testid="stMetricValue"] { color: #008140 !important; font-weight: 700; }
-[data-testid="stSidebar"]     { border-right: 2px solid #008140; }
-</style>
-""", unsafe_allow_html=True)
+aplicar_tema()
 
 # ── Controle de acesso por domínio ────────────────────────────────────────────
 DOMINIO_PERMITIDO = "@btsa.com.br"
